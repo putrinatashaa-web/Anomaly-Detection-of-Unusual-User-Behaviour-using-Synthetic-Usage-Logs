@@ -1,0 +1,310 @@
+version,check_id,category,description,n_checked,n_violations,status,detail
+rate_01pct,S01,schema,events columns exactly match the documented schema,34,0,PASS,
+rate_01pct,S02,types,"numeric columns numeric, identifier/categorical columns string",2,0,PASS,
+rate_01pct,S03,missing,no missing values in always-required fields,861470,0,PASS,
+rate_01pct,S04,missing,event-type-specific required fields are populated,568982,0,PASS,
+rate_01pct,S05,duplicates,duplicate event_id,86147,0,PASS,
+rate_01pct,S06,duplicates,"duplicate (session_id, step_no)",86147,0,PASS,
+rate_01pct,T01,timestamp,timestamp format ISO-8601 with ms and +08:00 offset,86147,0,PASS,
+rate_01pct,T02,timestamp,timestamps within the simulation window,86147,0,PASS,
+rate_01pct,T03,order,within-session timestamps strictly increasing in step_no order,78619,0,PASS,
+rate_01pct,T04,order,step_no is exactly 1..n in each session,7528,0,PASS,
+rate_01pct,T05,order,events file globally sorted by timestamp,86147,0,PASS,
+rate_01pct,T06,sequence,each session starts with exactly one session_start and ends with exactly one session_end,7528,0,PASS,
+rate_01pct,T07,consistency,delta_t_s equals the timestamp difference to the previous event,86147,0,PASS,
+rate_01pct,R01,reference,user_id exists in users.csv; each session has exactly one user,86147,0,PASS,
+rate_01pct,R02,reference,agent_id exists in agents,71091,0,PASS,
+rate_01pct,R03,reference,tool_name exists in tools,41461,0,PASS,
+rate_01pct,R04,reference,"each task_id belongs to one session, one user and one agent",11591,0,PASS,
+rate_01pct,R05,reference,each run_id belongs to one task and one agent,12057,0,PASS,
+rate_01pct,R06,reference,parent_request_id points to the task_submit of the same session and task,59500,0,PASS,
+rate_01pct,R07,reference,every task-scoped event has a parent_request_id,59500,0,PASS,
+rate_01pct,R08,attribution,actor_type/actor_id match the event type (user / agent / approver) and are valid ids,86147,0,PASS,
+rate_01pct,R09,attribution,agent events never attributed to a human (actor_id of agent events is an agent id),56509,0,PASS,
+rate_01pct,R10,reference,"sessions table: same session ids, one split per session, session count matches events",7528,0,PASS,
+rate_01pct,P01,approval,every approval_id has exactly one request and one decision,2991,0,PASS,
+rate_01pct,P02,approval,"decision directly follows its request (same tool, run; latency equals timestamp difference)",2991,0,PASS,
+rate_01pct,P03,approval,"approver is a manager of the owning department and differs from the requester (exceptions: labelled A8, on-call IT break-glass)",2991,0,PASS,
+rate_01pct,P04,approval,gated executions lack an approved decision only when labelled approval_bypass (exception: on-call break-glass runbook_execute),2719,0,PASS,
+rate_01pct,P05,approval,approval-required flag consistent with tool policy,41461,0,PASS,
+rate_01pct,L01,values,no negative numeric values,86147,0,PASS,
+rate_01pct,L02,values,failed/denied calls return no records or data,1292,0,PASS,
+rate_01pct,L03,values,destination set only for send/export calls,41461,0,PASS,
+rate_01pct,L04,values,"status in {success,error,timeout,denied}; risk in {low,medium,high}",41461,0,PASS,
+rate_01pct,L05,values,"approval_decision in {approved, rejected}",2991,0,PASS,
+rate_01pct,L06,approval,execution after a rejected approval occurs only in labelled approval_bypass events,336,0,PASS,
+rate_01pct,B01,labels,is_anomaly=1 <=> anomaly_type and instance id populated (and valid),86147,0,PASS,
+rate_01pct,B02,labels,session label = 1 iff the session contains >=1 labelled event (documented rule),7528,0,PASS,
+rate_01pct,B03,labels,each anomalous session carries exactly one scenario/instance (no mixed labels),30,0,PASS,
+rate_01pct,B04,labels,instance table counts equal labelled events / anomalous sessions in the data,23,0,PASS,
+rate_01pct,B05,labels,label/instance columns are not part of the feature columns,9,0,PASS,
+rate_01pct,I01,injection,train split contains no anomalous sessions or events,4457,0,PASS,
+rate_01pct,I02_validation,injection,validation: anomalous sessions equal the rate checkpoint and rate within 0.0005 of nominal,1431,0,PASS,anomalous=14/1431=0.0098 nominal=0.01
+rate_01pct,I02_test,injection,test: anomalous sessions equal the rate checkpoint and rate within 0.0005 of nominal,1640,0,PASS,anomalous=16/1640=0.0098 nominal=0.01
+rate_01pct,D01,split,chronological split: train < validation < test by session start,2,0,PASS,
+rate_01pct,D02,split,session split label matches its start-day range; no session in two splits,7528,0,PASS,
+rate_01pct,D03,split,no event_id or session_id shared across splits,86147,0,PASS,
+rate_01pct,D04,split,every event carries its session's split,86147,0,PASS,
+rate_01pct,F01,leakage,features unchanged when all data after a quiet cut-off is removed (no future information),269558,0,PASS,cut-off 2026-09-13 22:00:00
+rate_01pct,F02,features,feature table has no NaN/inf,398984,0,PASS,
+rate_01pct,Q01,sequence,all event tokens are in the training-only vocabulary (no <UNK>),86211,0,PASS,windows=7530
+rate_01pct,C_A1,scenario,A1 off_hours_access: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_A2,scenario,A2 cross_department_agent_use: injected behaviour matches its definition,1,0,PASS,
+rate_01pct,C_A3,scenario,A3 permission_probing: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_A4,scenario,A4 agent_tool_loop: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_A5,scenario,A5 unusual_tool_sequence: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_A6,scenario,A6 data_exfiltration: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_A7,scenario,A7 approval_bypass: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_A8,scenario,A8 self_approval: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_A9,scenario,A9 rubber_stamp_approval: injected behaviour matches its definition,1,0,PASS,
+rate_01pct,C_B1,scenario,B1 task_initiation_surge: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_B2,scenario,B2 session_frequency_surge: injected behaviour matches its definition,1,0,PASS,
+rate_01pct,C_B3,scenario,B3 agent_run_fanout: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,C_B4,scenario,B4 tool_call_volume_spike: injected behaviour matches its definition,2,0,PASS,
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: denied call >=1,7498,28,INFO,0.0037 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: after-hours session,7498,203,INFO,0.0271 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: max_repeat_tool >=4,7498,248,INFO,0.0331 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: n_tasks >=7,7498,1,INFO,0.0001 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: external transfer >=1,7498,724,INFO,0.0966 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: agent runs >=5,7498,74,INFO,0.0099 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: uses foreign agent,7498,82,INFO,0.0109 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: fast approval (<15 s),7498,13,INFO,0.0017 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: self-approved decision (break-glass),7498,40,INFO,0.0053 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: gated execution w/o approval (break-glass),7498,16,INFO,0.0021 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: denied calls on >=2 distinct tools,7498,0,INFO,0.0000 of normal sessions
+rate_01pct,H01,hard_negatives,normal sessions that look anomalous on one signal: max_runs_per_task >=3,7498,47,INFO,0.0063 of normal sessions
+rate_02pct,S01,schema,events columns exactly match the documented schema,34,0,PASS,
+rate_02pct,S02,types,"numeric columns numeric, identifier/categorical columns string",2,0,PASS,
+rate_02pct,S03,missing,no missing values in always-required fields,866750,0,PASS,
+rate_02pct,S04,missing,event-type-specific required fields are populated,572949,0,PASS,
+rate_02pct,S05,duplicates,duplicate event_id,86675,0,PASS,
+rate_02pct,S06,duplicates,"duplicate (session_id, step_no)",86675,0,PASS,
+rate_02pct,T01,timestamp,timestamp format ISO-8601 with ms and +08:00 offset,86675,0,PASS,
+rate_02pct,T02,timestamp,timestamps within the simulation window,86675,0,PASS,
+rate_02pct,T03,order,within-session timestamps strictly increasing in step_no order,79115,0,PASS,
+rate_02pct,T04,order,step_no is exactly 1..n in each session,7560,0,PASS,
+rate_02pct,T05,order,events file globally sorted by timestamp,86675,0,PASS,
+rate_02pct,T06,sequence,each session starts with exactly one session_start and ends with exactly one session_end,7560,0,PASS,
+rate_02pct,T07,consistency,delta_t_s equals the timestamp difference to the previous event,86675,0,PASS,
+rate_02pct,R01,reference,user_id exists in users.csv; each session has exactly one user,86675,0,PASS,
+rate_02pct,R02,reference,agent_id exists in agents,71555,0,PASS,
+rate_02pct,R03,reference,tool_name exists in tools,41768,0,PASS,
+rate_02pct,R04,reference,"each task_id belongs to one session, one user and one agent",11653,0,PASS,
+rate_02pct,R05,reference,each run_id belongs to one task and one agent,12128,0,PASS,
+rate_02pct,R06,reference,parent_request_id points to the task_submit of the same session and task,59902,0,PASS,
+rate_02pct,R07,reference,every task-scoped event has a parent_request_id,59902,0,PASS,
+rate_02pct,R08,attribution,actor_type/actor_id match the event type (user / agent / approver) and are valid ids,86675,0,PASS,
+rate_02pct,R09,attribution,agent events never attributed to a human (actor_id of agent events is an agent id),56899,0,PASS,
+rate_02pct,R10,reference,"sessions table: same session ids, one split per session, session count matches events",7560,0,PASS,
+rate_02pct,P01,approval,every approval_id has exactly one request and one decision,3003,0,PASS,
+rate_02pct,P02,approval,"decision directly follows its request (same tool, run; latency equals timestamp difference)",3003,0,PASS,
+rate_02pct,P03,approval,"approver is a manager of the owning department and differs from the requester (exceptions: labelled A8, on-call IT break-glass)",3003,0,PASS,
+rate_02pct,P04,approval,gated executions lack an approved decision only when labelled approval_bypass (exception: on-call break-glass runbook_execute),2731,0,PASS,
+rate_02pct,P05,approval,approval-required flag consistent with tool policy,41768,0,PASS,
+rate_02pct,L01,values,no negative numeric values,86675,0,PASS,
+rate_02pct,L02,values,failed/denied calls return no records or data,1315,0,PASS,
+rate_02pct,L03,values,destination set only for send/export calls,41768,0,PASS,
+rate_02pct,L04,values,"status in {success,error,timeout,denied}; risk in {low,medium,high}",41768,0,PASS,
+rate_02pct,L05,values,"approval_decision in {approved, rejected}",3003,0,PASS,
+rate_02pct,L06,approval,execution after a rejected approval occurs only in labelled approval_bypass events,338,0,PASS,
+rate_02pct,B01,labels,is_anomaly=1 <=> anomaly_type and instance id populated (and valid),86675,0,PASS,
+rate_02pct,B02,labels,session label = 1 iff the session contains >=1 labelled event (documented rule),7560,0,PASS,
+rate_02pct,B03,labels,each anomalous session carries exactly one scenario/instance (no mixed labels),62,0,PASS,
+rate_02pct,B04,labels,instance table counts equal labelled events / anomalous sessions in the data,48,0,PASS,
+rate_02pct,B05,labels,label/instance columns are not part of the feature columns,9,0,PASS,
+rate_02pct,I01,injection,train split contains no anomalous sessions or events,4457,0,PASS,
+rate_02pct,I02_validation,injection,validation: anomalous sessions equal the rate checkpoint and rate within 0.0005 of nominal,1446,0,PASS,anomalous=29/1446=0.0201 nominal=0.02
+rate_02pct,I02_test,injection,test: anomalous sessions equal the rate checkpoint and rate within 0.0005 of nominal,1657,0,PASS,anomalous=33/1657=0.0199 nominal=0.02
+rate_02pct,D01,split,chronological split: train < validation < test by session start,2,0,PASS,
+rate_02pct,D02,split,session split label matches its start-day range; no session in two splits,7560,0,PASS,
+rate_02pct,D03,split,no event_id or session_id shared across splits,86675,0,PASS,
+rate_02pct,D04,split,every event carries its session's split,86675,0,PASS,
+rate_02pct,F01,leakage,features unchanged when all data after a quiet cut-off is removed (no future information),270035,0,PASS,cut-off 2026-09-13 22:00:00
+rate_02pct,F02,features,feature table has no NaN/inf,400680,0,PASS,
+rate_02pct,Q01,sequence,all event tokens are in the training-only vocabulary (no <UNK>),86771,0,PASS,windows=7563
+rate_02pct,C_A1,scenario,A1 off_hours_access: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_A2,scenario,A2 cross_department_agent_use: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_A3,scenario,A3 permission_probing: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_A4,scenario,A4 agent_tool_loop: injected behaviour matches its definition,5,0,PASS,
+rate_02pct,C_A5,scenario,A5 unusual_tool_sequence: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_A6,scenario,A6 data_exfiltration: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_A7,scenario,A7 approval_bypass: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_A8,scenario,A8 self_approval: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_A9,scenario,A9 rubber_stamp_approval: injected behaviour matches its definition,2,0,PASS,
+rate_02pct,C_B1,scenario,B1 task_initiation_surge: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_B2,scenario,B2 session_frequency_surge: injected behaviour matches its definition,2,0,PASS,
+rate_02pct,C_B3,scenario,B3 agent_run_fanout: injected behaviour matches its definition,4,0,PASS,
+rate_02pct,C_B4,scenario,B4 tool_call_volume_spike: injected behaviour matches its definition,3,0,PASS,
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: denied call >=1,7498,28,INFO,0.0037 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: after-hours session,7498,203,INFO,0.0271 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: max_repeat_tool >=4,7498,248,INFO,0.0331 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: n_tasks >=7,7498,1,INFO,0.0001 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: external transfer >=1,7498,724,INFO,0.0966 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: agent runs >=5,7498,74,INFO,0.0099 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: uses foreign agent,7498,82,INFO,0.0109 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: fast approval (<15 s),7498,13,INFO,0.0017 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: self-approved decision (break-glass),7498,40,INFO,0.0053 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: gated execution w/o approval (break-glass),7498,16,INFO,0.0021 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: denied calls on >=2 distinct tools,7498,0,INFO,0.0000 of normal sessions
+rate_02pct,H01,hard_negatives,normal sessions that look anomalous on one signal: max_runs_per_task >=3,7498,47,INFO,0.0063 of normal sessions
+rate_05pct,S01,schema,events columns exactly match the documented schema,34,0,PASS,
+rate_05pct,S02,types,"numeric columns numeric, identifier/categorical columns string",2,0,PASS,
+rate_05pct,S03,missing,no missing values in always-required fields,888130,0,PASS,
+rate_05pct,S04,missing,event-type-specific required fields are populated,590036,0,PASS,
+rate_05pct,S05,duplicates,duplicate event_id,88813,0,PASS,
+rate_05pct,S06,duplicates,"duplicate (session_id, step_no)",88813,0,PASS,
+rate_05pct,T01,timestamp,timestamp format ISO-8601 with ms and +08:00 offset,88813,0,PASS,
+rate_05pct,T02,timestamp,timestamps within the simulation window,88813,0,PASS,
+rate_05pct,T03,order,within-session timestamps strictly increasing in step_no order,81155,0,PASS,
+rate_05pct,T04,order,step_no is exactly 1..n in each session,7658,0,PASS,
+rate_05pct,T05,order,events file globally sorted by timestamp,88813,0,PASS,
+rate_05pct,T06,sequence,each session starts with exactly one session_start and ends with exactly one session_end,7658,0,PASS,
+rate_05pct,T07,consistency,delta_t_s equals the timestamp difference to the previous event,88813,0,PASS,
+rate_05pct,R01,reference,user_id exists in users.csv; each session has exactly one user,88813,0,PASS,
+rate_05pct,R02,reference,agent_id exists in agents,73497,0,PASS,
+rate_05pct,R03,reference,tool_name exists in tools,43123,0,PASS,
+rate_05pct,R04,reference,"each task_id belongs to one session, one user and one agent",11879,0,PASS,
+rate_05pct,R05,reference,each run_id belongs to one task and one agent,12429,0,PASS,
+rate_05pct,R06,reference,parent_request_id points to the task_submit of the same session and task,61618,0,PASS,
+rate_05pct,R07,reference,every task-scoped event has a parent_request_id,61618,0,PASS,
+rate_05pct,R08,attribution,actor_type/actor_id match the event type (user / agent / approver) and are valid ids,88813,0,PASS,
+rate_05pct,R09,attribution,agent events never attributed to a human (actor_id of agent events is an agent id),58585,0,PASS,
+rate_05pct,R10,reference,"sessions table: same session ids, one split per session, session count matches events",7658,0,PASS,
+rate_05pct,P01,approval,every approval_id has exactly one request and one decision,3033,0,PASS,
+rate_05pct,P02,approval,"decision directly follows its request (same tool, run; latency equals timestamp difference)",3033,0,PASS,
+rate_05pct,P03,approval,"approver is a manager of the owning department and differs from the requester (exceptions: labelled A8, on-call IT break-glass)",3033,0,PASS,
+rate_05pct,P04,approval,gated executions lack an approved decision only when labelled approval_bypass (exception: on-call break-glass runbook_execute),2770,0,PASS,
+rate_05pct,P05,approval,approval-required flag consistent with tool policy,43123,0,PASS,
+rate_05pct,L01,values,no negative numeric values,88813,0,PASS,
+rate_05pct,L02,values,failed/denied calls return no records or data,1445,0,PASS,
+rate_05pct,L03,values,destination set only for send/export calls,43123,0,PASS,
+rate_05pct,L04,values,"status in {success,error,timeout,denied}; risk in {low,medium,high}",43123,0,PASS,
+rate_05pct,L05,values,"approval_decision in {approved, rejected}",3033,0,PASS,
+rate_05pct,L06,approval,execution after a rejected approval occurs only in labelled approval_bypass events,342,0,PASS,
+rate_05pct,B01,labels,is_anomaly=1 <=> anomaly_type and instance id populated (and valid),88813,0,PASS,
+rate_05pct,B02,labels,session label = 1 iff the session contains >=1 labelled event (documented rule),7658,0,PASS,
+rate_05pct,B03,labels,each anomalous session carries exactly one scenario/instance (no mixed labels),160,0,PASS,
+rate_05pct,B04,labels,instance table counts equal labelled events / anomalous sessions in the data,135,0,PASS,
+rate_05pct,B05,labels,label/instance columns are not part of the feature columns,9,0,PASS,
+rate_05pct,I01,injection,train split contains no anomalous sessions or events,4457,0,PASS,
+rate_05pct,I02_validation,injection,validation: anomalous sessions equal the rate checkpoint and rate within 0.0005 of nominal,1492,0,PASS,anomalous=75/1492=0.0503 nominal=0.05
+rate_05pct,I02_test,injection,test: anomalous sessions equal the rate checkpoint and rate within 0.0005 of nominal,1709,0,PASS,anomalous=85/1709=0.0497 nominal=0.05
+rate_05pct,D01,split,chronological split: train < validation < test by session start,2,0,PASS,
+rate_05pct,D02,split,session split label matches its start-day range; no session in two splits,7658,0,PASS,
+rate_05pct,D03,split,no event_id or session_id shared across splits,88813,0,PASS,
+rate_05pct,D04,split,every event carries its session's split,88813,0,PASS,
+rate_05pct,F01,leakage,features unchanged when all data after a quiet cut-off is removed (no future information),271095,0,PASS,cut-off 2026-09-13 22:00:00
+rate_05pct,F02,features,feature table has no NaN/inf,405874,0,PASS,
+rate_05pct,Q01,sequence,all event tokens are in the training-only vocabulary (no <UNK>),89293,0,PASS,windows=7673
+rate_05pct,C_A1,scenario,A1 off_hours_access: injected behaviour matches its definition,12,0,PASS,
+rate_05pct,C_A2,scenario,A2 cross_department_agent_use: injected behaviour matches its definition,12,0,PASS,
+rate_05pct,C_A3,scenario,A3 permission_probing: injected behaviour matches its definition,12,0,PASS,
+rate_05pct,C_A4,scenario,A4 agent_tool_loop: injected behaviour matches its definition,12,0,PASS,
+rate_05pct,C_A5,scenario,A5 unusual_tool_sequence: injected behaviour matches its definition,11,0,PASS,
+rate_05pct,C_A6,scenario,A6 data_exfiltration: injected behaviour matches its definition,12,0,PASS,
+rate_05pct,C_A7,scenario,A7 approval_bypass: injected behaviour matches its definition,12,0,PASS,
+rate_05pct,C_A8,scenario,A8 self_approval: injected behaviour matches its definition,12,0,PASS,
+rate_05pct,C_A9,scenario,A9 rubber_stamp_approval: injected behaviour matches its definition,3,0,PASS,
+rate_05pct,C_B1,scenario,B1 task_initiation_surge: injected behaviour matches its definition,11,0,PASS,
+rate_05pct,C_B2,scenario,B2 session_frequency_surge: injected behaviour matches its definition,4,0,PASS,
+rate_05pct,C_B3,scenario,B3 agent_run_fanout: injected behaviour matches its definition,11,0,PASS,
+rate_05pct,C_B4,scenario,B4 tool_call_volume_spike: injected behaviour matches its definition,11,0,PASS,
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: denied call >=1,7498,28,INFO,0.0037 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: after-hours session,7498,203,INFO,0.0271 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: max_repeat_tool >=4,7498,248,INFO,0.0331 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: n_tasks >=7,7498,1,INFO,0.0001 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: external transfer >=1,7498,724,INFO,0.0966 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: agent runs >=5,7498,74,INFO,0.0099 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: uses foreign agent,7498,82,INFO,0.0109 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: fast approval (<15 s),7498,13,INFO,0.0017 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: self-approved decision (break-glass),7498,40,INFO,0.0053 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: gated execution w/o approval (break-glass),7498,16,INFO,0.0021 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: denied calls on >=2 distinct tools,7498,0,INFO,0.0000 of normal sessions
+rate_05pct,H01,hard_negatives,normal sessions that look anomalous on one signal: max_runs_per_task >=3,7498,47,INFO,0.0063 of normal sessions
+rate_10pct,S01,schema,events columns exactly match the documented schema,34,0,PASS,
+rate_10pct,S02,types,"numeric columns numeric, identifier/categorical columns string",2,0,PASS,
+rate_10pct,S03,missing,no missing values in always-required fields,926820,0,PASS,
+rate_10pct,S04,missing,event-type-specific required fields are populated,620551,0,PASS,
+rate_10pct,S05,duplicates,duplicate event_id,92682,0,PASS,
+rate_10pct,S06,duplicates,"duplicate (session_id, step_no)",92682,0,PASS,
+rate_10pct,T01,timestamp,timestamp format ISO-8601 with ms and +08:00 offset,92682,0,PASS,
+rate_10pct,T02,timestamp,timestamps within the simulation window,92682,0,PASS,
+rate_10pct,T03,order,within-session timestamps strictly increasing in step_no order,84847,0,PASS,
+rate_10pct,T04,order,step_no is exactly 1..n in each session,7835,0,PASS,
+rate_10pct,T05,order,events file globally sorted by timestamp,92682,0,PASS,
+rate_10pct,T06,sequence,each session starts with exactly one session_start and ends with exactly one session_end,7835,0,PASS,
+rate_10pct,T07,consistency,delta_t_s equals the timestamp difference to the previous event,92682,0,PASS,
+rate_10pct,R01,reference,user_id exists in users.csv; each session has exactly one user,92682,0,PASS,
+rate_10pct,R02,reference,agent_id exists in agents,77012,0,PASS,
+rate_10pct,R03,reference,tool_name exists in tools,45512,0,PASS,
+rate_10pct,R04,reference,"each task_id belongs to one session, one user and one agent",12295,0,PASS,
+rate_10pct,R05,reference,each run_id belongs to one task and one agent,12991,0,PASS,
+rate_10pct,R06,reference,parent_request_id points to the task_submit of the same session and task,64717,0,PASS,
+rate_10pct,R07,reference,every task-scoped event has a parent_request_id,64717,0,PASS,
+rate_10pct,R08,attribution,actor_type/actor_id match the event type (user / agent / approver) and are valid ids,92682,0,PASS,
+rate_10pct,R09,attribution,agent events never attributed to a human (actor_id of agent events is an agent id),61610,0,PASS,
+rate_10pct,R10,reference,"sessions table: same session ids, one split per session, session count matches events",7835,0,PASS,
+rate_10pct,P01,approval,every approval_id has exactly one request and one decision,3107,0,PASS,
+rate_10pct,P02,approval,"decision directly follows its request (same tool, run; latency equals timestamp difference)",3107,0,PASS,
+rate_10pct,P03,approval,"approver is a manager of the owning department and differs from the requester (exceptions: labelled A8, on-call IT break-glass)",3107,0,PASS,
+rate_10pct,P04,approval,gated executions lack an approved decision only when labelled approval_bypass (exception: on-call break-glass runbook_execute),2857,0,PASS,
+rate_10pct,P05,approval,approval-required flag consistent with tool policy,45512,0,PASS,
+rate_10pct,L01,values,no negative numeric values,92682,0,PASS,
+rate_10pct,L02,values,failed/denied calls return no records or data,1688,0,PASS,
+rate_10pct,L03,values,destination set only for send/export calls,45512,0,PASS,
+rate_10pct,L04,values,"status in {success,error,timeout,denied}; risk in {low,medium,high}",45512,0,PASS,
+rate_10pct,L05,values,"approval_decision in {approved, rejected}",3107,0,PASS,
+rate_10pct,L06,approval,execution after a rejected approval occurs only in labelled approval_bypass events,349,0,PASS,
+rate_10pct,B01,labels,is_anomaly=1 <=> anomaly_type and instance id populated (and valid),92682,0,PASS,
+rate_10pct,B02,labels,session label = 1 iff the session contains >=1 labelled event (documented rule),7835,0,PASS,
+rate_10pct,B03,labels,each anomalous session carries exactly one scenario/instance (no mixed labels),337,0,PASS,
+rate_10pct,B04,labels,instance table counts equal labelled events / anomalous sessions in the data,294,0,PASS,
+rate_10pct,B05,labels,label/instance columns are not part of the feature columns,9,0,PASS,
+rate_10pct,I01,injection,train split contains no anomalous sessions or events,4457,0,PASS,
+rate_10pct,I02_validation,injection,validation: anomalous sessions equal the rate checkpoint and rate within 0.0005 of nominal,1574,0,PASS,anomalous=157/1574=0.0997 nominal=0.1
+rate_10pct,I02_test,injection,test: anomalous sessions equal the rate checkpoint and rate within 0.0005 of nominal,1804,0,PASS,anomalous=180/1804=0.0998 nominal=0.1
+rate_10pct,D01,split,chronological split: train < validation < test by session start,2,0,PASS,
+rate_10pct,D02,split,session split label matches its start-day range; no session in two splits,7835,0,PASS,
+rate_10pct,D03,split,no event_id or session_id shared across splits,92682,0,PASS,
+rate_10pct,D04,split,every event carries its session's split,92682,0,PASS,
+rate_10pct,F01,leakage,features unchanged when all data after a quiet cut-off is removed (no future information),273003,0,PASS,cut-off 2026-09-13 22:00:00
+rate_10pct,F02,features,feature table has no NaN/inf,415255,0,PASS,
+rate_10pct,Q01,sequence,all event tokens are in the training-only vocabulary (no <UNK>),93834,0,PASS,windows=7871
+rate_10pct,C_A1,scenario,A1 off_hours_access: injected behaviour matches its definition,25,0,PASS,
+rate_10pct,C_A2,scenario,A2 cross_department_agent_use: injected behaviour matches its definition,25,0,PASS,
+rate_10pct,C_A3,scenario,A3 permission_probing: injected behaviour matches its definition,26,0,PASS,
+rate_10pct,C_A4,scenario,A4 agent_tool_loop: injected behaviour matches its definition,26,0,PASS,
+rate_10pct,C_A5,scenario,A5 unusual_tool_sequence: injected behaviour matches its definition,25,0,PASS,
+rate_10pct,C_A6,scenario,A6 data_exfiltration: injected behaviour matches its definition,25,0,PASS,
+rate_10pct,C_A7,scenario,A7 approval_bypass: injected behaviour matches its definition,26,0,PASS,
+rate_10pct,C_A8,scenario,A8 self_approval: injected behaviour matches its definition,26,0,PASS,
+rate_10pct,C_A9,scenario,A9 rubber_stamp_approval: injected behaviour matches its definition,6,0,PASS,
+rate_10pct,C_B1,scenario,B1 task_initiation_surge: injected behaviour matches its definition,26,0,PASS,
+rate_10pct,C_B2,scenario,B2 session_frequency_surge: injected behaviour matches its definition,7,0,PASS,
+rate_10pct,C_B3,scenario,B3 agent_run_fanout: injected behaviour matches its definition,26,0,PASS,
+rate_10pct,C_B4,scenario,B4 tool_call_volume_spike: injected behaviour matches its definition,25,0,PASS,
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: denied call >=1,7498,28,INFO,0.0037 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: after-hours session,7498,203,INFO,0.0271 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: max_repeat_tool >=4,7498,248,INFO,0.0331 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: n_tasks >=7,7498,1,INFO,0.0001 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: external transfer >=1,7498,724,INFO,0.0966 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: agent runs >=5,7498,74,INFO,0.0099 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: uses foreign agent,7498,82,INFO,0.0109 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: fast approval (<15 s),7498,13,INFO,0.0017 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: self-approved decision (break-glass),7498,40,INFO,0.0053 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: gated execution w/o approval (break-glass),7498,16,INFO,0.0021 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: denied calls on >=2 distinct tools,7498,0,INFO,0.0000 of normal sessions
+rate_10pct,H01,hard_negatives,normal sessions that look anomalous on one signal: max_runs_per_task >=3,7498,47,INFO,0.0063 of normal sessions
+ALL,X01,design,normal events byte-identical across all four injection-rate versions,4,0,PASS,"hash of normal events: rate_01pct=85560rows, rate_02pct=85560rows, rate_05pct=85560rows, rate_10pct=85560rows"
+ALL,X02,design,normal session set identical in every version,4,0,PASS,
+ALL,X03,design,anomalous sessions are nested (1% ⊂ 2% ⊂ 5% ⊂ 10%),3,0,PASS,
+ALL,X04,design,an anomalous session has identical events in every version that contains it,3,0,PASS,
+ALL,X05,design,"training events identical in all versions (clean, unchanged normal training data)",4,0,PASS,
+rate_01pct,X06,coverage,anomaly types present in validation,13,2,INFO,"missing: A2,A9"
+rate_01pct,X06,coverage,anomaly types present in test,13,1,INFO,missing: B2
+rate_02pct,X06,coverage,anomaly types present in validation,13,0,INFO,all 13 present
+rate_02pct,X06,coverage,anomaly types present in test,13,0,INFO,all 13 present
+rate_05pct,X06,coverage,anomaly types present in validation,13,0,INFO,all 13 present
+rate_05pct,X06,coverage,anomaly types present in test,13,0,INFO,all 13 present
+rate_10pct,X06,coverage,anomaly types present in validation,13,0,INFO,all 13 present
+rate_10pct,X06,coverage,anomaly types present in test,13,0,INFO,all 13 present
